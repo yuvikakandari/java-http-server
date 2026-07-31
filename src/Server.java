@@ -7,13 +7,19 @@ public class Server {
         System.out.println("Listening on 8080");
         while (true) {
             Socket client = server.accept();
-            System.out.println("client connected");
-            OutputStream out = client.getOutputStream();
-            String body = "Hello";
+            HttpRequest req = HttpRequest.parse(client.getInputStream());
+            if (req == null) {
+                client.close();
+                continue;
+            }
+            System.out.println(req.method + " " + req.path);
+            System.out.println("Headers: " + req.headers);
+
+            String body = "You asked for " + req.method + " " + req.path;
             String response = "HTTP/1.1 200 OK\r\n"
                 + "Content-Length: " + body.length() + "\r\n"
                 + "\r\n" + body;
-            out.write(response.getBytes());
+            client.getOutputStream().write(response.getBytes());
             client.close();
         }
     }
