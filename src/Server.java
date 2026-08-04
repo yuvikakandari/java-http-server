@@ -5,7 +5,6 @@ import java.util.concurrent.*;
 public class Server {
     public static void main(String[] args) throws IOException {
         Router router = new Router();
-        router.get("/", (req, res) -> res.body = "Home page");
         router.get("/hello", (req, res) -> res.body = "Hello!");
         router.get("/about", (req, res) -> res.body = "Built by Yuvika");
         router.get("/slow", (req, res) -> {
@@ -16,6 +15,7 @@ public class Server {
             }
             res.body = "Finished slow work";
         });
+        router.setFallback(new StaticFileHandler("public"));
 
         ExecutorService pool = Executors.newFixedThreadPool(10);
         ServerSocket server = new ServerSocket(8080);
