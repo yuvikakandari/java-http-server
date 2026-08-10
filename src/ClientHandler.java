@@ -1,4 +1,3 @@
-
 import java.io.*;
 import java.net.*;
 
@@ -15,12 +14,24 @@ public class ClientHandler implements Runnable {
     public void run() {
         try {
             HttpRequest req = HttpRequest.parse(client.getInputStream());
-            if (req != null) {
-                System.out.println(Thread.currentThread().getName()
-                    + " " + req.method + " " + req.path);
+            if (req == null) {
+                return;
+            }
+            System.out.println(Thread.currentThread().getName()
+                + " " + req.method + " " + req.path
+                + (req.query == null ? "" : "?" + req.query));
+
+            HttpResponse res = new HttpResponse();
+            router.handle(req, res);
+            res.send(client.getOutputStream());
+        } catch (BadRequestException e) {
+            System.out.println("400 " + e.getMessage());
+            try {
                 HttpResponse res = new HttpResponse();
-                router.handle(req, res);
+                res.status = 400;
+                res.body = "400 Bad Request: " + e.getMessage();
                 res.send(client.getOutputStream());
+            } catch (IOException ignored) {
             }
         } catch (IOException e) {
             System.out.println("Error: " + e.getMessage());
