@@ -1,6 +1,4 @@
-// src/StaticFileHandler.java
 import java.io.*;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 
 public class StaticFileHandler implements Handler {
@@ -12,7 +10,7 @@ public class StaticFileHandler implements Handler {
 
     @Override
     public void handle(HttpRequest req, HttpResponse res) {
-        String p = req.path.split("\\?")[0];
+        String p = req.path;
         if (p.equals("/")) {
             p = "/index.html";
         }
@@ -21,22 +19,29 @@ public class StaticFileHandler implements Handler {
         // security: never serve files outside the public folder
         if (!file.startsWith(root) || !Files.isRegularFile(file)) {
             res.status = 404;
-            res.body = "404 Not Found: " + req.path;
+            res.setBody("404 Not Found: " + req.path);
             return;
         }
         try {
-            res.body = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+            res.body = Files.readAllBytes(file);
             res.contentType = typeOf(file.toString());
         } catch (IOException e) {
             res.status = 500;
-            res.body = "Server error";
+            res.setBody("Server error");
         }
     }
 
     private String typeOf(String name) {
-        if (name.endsWith(".html")) return "text/html";
-        if (name.endsWith(".css")) return "text/css";
-        if (name.endsWith(".js")) return "text/javascript";
-        return "text/plain";
+        String n = name.toLowerCase();
+        if (n.endsWith(".html")) return "text/html";
+        if (n.endsWith(".css")) return "text/css";
+        if (n.endsWith(".js")) return "text/javascript";
+        if (n.endsWith(".json")) return "application/json";
+        if (n.endsWith(".svg")) return "image/svg+xml";
+        if (n.endsWith(".png")) return "image/png";
+        if (n.endsWith(".jpg") || n.endsWith(".jpeg")) return "image/jpeg";
+        if (n.endsWith(".gif")) return "image/gif";
+        if (n.endsWith(".ico")) return "image/x-icon";
+        return "application/octet-stream";
     }
 }

@@ -29,7 +29,7 @@ public class ClientHandler implements Runnable {
             try {
                 HttpResponse res = new HttpResponse();
                 res.status = 400;
-                res.body = "400 Bad Request: " + e.getMessage();
+                res.setBody("400 Bad Request: " + e.getMessage());
                 res.send(client.getOutputStream());
             } catch (IOException ignored) {
             }
