@@ -33,6 +33,9 @@ public class ClientHandler implements Runnable {
                 res.send(client.getOutputStream());
             } catch (IOException ignored) {
             }
+         } catch (java.net.SocketTimeoutException e) {
+            // client connected and went quiet; just close the socket
+        }
         } catch (IOException e) {
             System.out.println("Error: " + e.getMessage());
         } finally {
